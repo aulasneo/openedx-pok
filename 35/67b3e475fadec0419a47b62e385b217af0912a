@@ -1,0 +1,30 @@
+README.rst
+  s_19b719634750e7::t_c68daad9db601d 117-118,125,133-134
+  s_19b719634750e7::t_8c1d93379c98f8 112-116,119-124,126-132,135-140
+openedx_pok/models.py
+  s_19b719634750e7::t_7d54a4e853273f 168
+  s_19b719634750e7::t_7a24a05b40b7cb 155-163,165-167,169-173,175-178,181-188
+  s_19b719634750e7::t_7b9850493b8fa7 164
+  s_19b719634750e7::t_c55a718d5b2eb2 174,179-180
+openedx_pok/admin.py
+  s_19b719634750e7::t_b1185cb846e7c3 7-8,10,63-68,76-79,81-98
+  s_19b719634750e7::t_7d54a4e853273f 74-75
+  s_19b719634750e7::t_c55a718d5b2eb2 80
+  s_19b719634750e7::t_c68daad9db601d 69-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3567b3e475fadec0419a47b62e385b217af0912a",
+  "prompts": {},
+  "sessions": {
+    "s_19b719634750e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a260d2-541b-7130-b4dc-04ce780696ce",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Andrés González <andres@aulasneo.com>"
+    }
+  }
+}

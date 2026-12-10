@@ -1,0 +1,81 @@
+openedx_pok/models.py
+  s_19b719634750e7::t_9f3da3c5d5ff12 162-169
+  s_19b719634750e7::t_3b215d20e95b70 6,9
+  s_19b719634750e7::t_5c21d0acbe2922 160-161,196
+openedx_pok/admin.py
+  s_19b719634750e7::t_5c21d0acbe2922 82,87,91
+  s_19b719634750e7::t_abefa5a6724e7d 6
+  s_19b719634750e7::t_3b215d20e95b70 73-78,96,98
+tests/test_backfill.py
+  s_19b719634750e7::t_1d3f823b684eb1 1,4-7,10-12,14-20,23-36,39,41-46,48-62,65-66
+  s_19b719634750e7::t_c68daad9db601d 63-64,67-77
+  s_19b719634750e7::t_abefa5a6724e7d 9
+  s_19b719634750e7::t_8c1d93379c98f8 78-83,85-89,91-101
+  s_19b719634750e7::t_3b215d20e95b70 3,8,13,84
+  s_19b719634750e7::t_33a8c357a7d976 2,21-22,37-38,47
+  s_19b719634750e7::t_5c21d0acbe2922 40,90
+CHANGELOG.md
+  s_19b719634750e7::t_629ae018a84bed 9-21
+openedx_pok/management/commands/backfill_pok_certificates.py
+  s_19b719634750e7::t_5c21d0acbe2922 32
+  s_19b719634750e7::t_54918b56f7ac0d 1-13,15-28,30-31,33-38
+  s_19b719634750e7::t_c55a718d5b2eb2 14,29
+openedx_pok/client.py
+  s_19b719634750e7::t_33a8c357a7d976 129,155
+tests/test_filters.py
+  s_19b719634750e7::t_978b81eb3be64c 231-250
+  s_19b719634750e7::t_0be62aa60c372a 107,148
+openedx_pok/migrations/0013_certificatebackfilljob.py
+  s_19b719634750e7::t_7b9850493b8fa7 62
+  s_19b719634750e7::t_7a24a05b40b7cb 1-61,63-65,67-75
+  s_19b719634750e7::t_7d54a4e853273f 66
+README.rst
+  s_19b719634750e7::t_60544cfafd6efc 52
+  s_19b719634750e7::t_bebff2bf705799 131-132
+openedx_pok/filters.py
+  s_19b719634750e7::t_33a8c357a7d976 263
+  s_19b719634750e7::t_0be62aa60c372a 309,319-321,334-336,338-341,343,349
+openedx_pok/tasks.py
+  s_19b719634750e7::t_3b215d20e95b70 4,38
+  s_19b719634750e7::t_7a24a05b40b7cb 1-3,5-22,24-28,31-33,35-37,39-42
+  s_19b719634750e7::t_c55a718d5b2eb2 23
+  s_19b719634750e7::t_7d54a4e853273f 29-30,34
+openedx_pok/backfill.py
+  s_19b719634750e7::t_33a8c357a7d976 39-40
+  s_19b719634750e7::t_54918b56f7ac0d 1-9,18-24,26-37,41-53,55-60
+  s_19b719634750e7::t_3b215d20e95b70 12,54
+  s_19b719634750e7::t_c55a718d5b2eb2 10-11,25
+  s_19b719634750e7::t_abefa5a6724e7d 15
+  s_19b719634750e7::t_5c21d0acbe2922 13-14,16
+  s_19b719634750e7::t_7b9850493b8fa7 38
+  s_19b719634750e7::t_09720af2a90e77 17
+tests/test_client.py
+  s_19b719634750e7::t_5c21d0acbe2922 44
+  s_19b719634750e7::t_bebff2bf705799 4,7,24-25,43,45-48,63,66-70
+  s_6f6c9b591e2587::t_785a1c72b191b3 8
+  s_19b719634750e7::t_864f62ce0e0f7c 71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "eb5dfe93adf11bb2200153a444b41e0d08ec1ec9",
+  "prompts": {},
+  "sessions": {
+    "s_19b719634750e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a260d2-541b-7130-b4dc-04ce780696ce",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": null
+    },
+    "s_6f6c9b591e2587": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019e98d0-67a3-7de3-97bb-37d94993dec3",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Andrés González <andres@aulasneo.com>"
+    }
+  }
+}

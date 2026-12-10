@@ -1,0 +1,26 @@
+tests/test_admin.py
+  s_19b719634750e7::t_f44d71f0ac9dc7 1-4,6-20
+  s_19b719634750e7::t_f7114c8767dd3c 5,21-36
+openedx_pok/admin.py
+  s_19b719634750e7::t_92b17e14596754 52
+  s_19b719634750e7::t_43a529a7d19d3a 19,48-51
+  s_19b719634750e7::t_60a443d878119e 29
+  s_19b719634750e7::t_0707cbd4fefe66 27
+  s_19b719634750e7::t_88c6d51cc0c61b 31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6053010b16d4cae0130e15059c56e2972364988f",
+  "prompts": {},
+  "sessions": {
+    "s_19b719634750e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a260d2-541b-7130-b4dc-04ce780696ce",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": null
+    }
+  }
+}

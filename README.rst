@@ -49,6 +49,7 @@ Workflow
 2. **Certificate Rendering**:
    - When a user attempts to view a certificate, the `CertificateRenderStarted` filter intercepts the request.
    - Depending on the certificate status (issued, in progress, etc.), the plugin redirects the user to the appropriate URL or displays an intermediate status page.
+   - When no POK certificate ID exists, Open edX renders its original certificate. Studio previews use the POK template preview.
 
 3. **Error Handling**:
    - If an error occurs during certificate generation or rendering, the plugin displays a custom error page.
@@ -109,3 +110,40 @@ Contributions
 *************
 
 Contributions are welcome. Please read the contribution guidelines before submitting a pull request.
+
+Backfilling existing certificates
+*********************************
+
+In the LMS, the ``backfill_pok_certificates`` management command selects existing
+Open edX certificates in the downloadable state. Select one scope, or omit the
+selector to select all downloadable certificates:
+
+.. code-block:: bash
+
+   python manage.py lms backfill_pok_certificates --certificate-id 123 --dry-run
+   python manage.py lms backfill_pok_certificates --course-id 'course-v1:org+course+run' --dry-run
+   python manage.py lms backfill_pok_certificates --user-id 123 --dry-run
+   python manage.py lms backfill_pok_certificates --dry-run
+
+Remove ``--dry-run`` to request certificates from POK. Existing POK certificate
+IDs and courses where POK is disabled are skipped. The grade stored on the
+Open edX certificate is passed to POK; it may differ from the learner's current
+course grade. The Open edX certificate's creation date is sent as the POK emission
+date. Failures are reported per certificate and the command exits with
+an error if any fail.
+
+In Django admin, add a **Certificate backfill job**, enter at most one selector
+(leave them all empty to select all downloadable certificates),
+and leave **Dry run** checked to preview. Save the job to queue it on the LMS
+Celery workers. Refresh the job page to see progress and per-certificate results;
+create another job with dry run unchecked to issue certificates. Open **View results**
+on the job page for the paginated per-certificate outcomes. This requires
+a running Celery worker and the usual POK course configuration. A worker stopped
+mid-job can leave a job marked running; inspect the report and create a new job
+to retry. A failed or interrupted issuance may have reached POK. A persistent
+claim blocks another backfill attempt for that learner and course until a
+superuser reconciles it with POK. If POK issued a credential, record its ID in
+the corresponding POK certificate. Only if POK confirms no credential was
+issued should the superuser delete the issuance claim in Django admin and retry.
+Avoid overlapping backfills with normal certificate issuance: the claim protects
+backfills from each other but does not serialize the standard issuance pipeline.

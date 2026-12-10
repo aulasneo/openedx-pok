@@ -126,6 +126,7 @@ class PokApiClient:
         mode,
         organization,
         course_title,
+        emission_date=None,
         **kwargs,
     ):
         """Issue a certificate for the given user and course."""
@@ -151,7 +152,7 @@ class PokApiClient:
                 "skipAcceptance": True,
                 "emissionType": self.emission_type,
                 "dateFormat": settings.POK_DATE_FORMAT,
-                "emissionDate": datetime.now().isoformat(),
+                "emissionDate": (emission_date or datetime.now()).isoformat(),
                 "title": course_title,
                 "emitter": organization
             },

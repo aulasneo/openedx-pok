@@ -1,7 +1,10 @@
 """Tests for the POK API client."""
 # pylint: disable=protected-access
 
+from datetime import datetime, timezone
 from types import SimpleNamespace
+
+import pytest
 
 from openedx_pok import client as client_module
 from openedx_pok.client import PokApiClient
@@ -18,7 +21,8 @@ class FakeResponse:
         return {"id": "credential-123", "state": "pending"}
 
 
-def test_request_certificate_accepts_pending_response(monkeypatch, settings):
+@pytest.mark.parametrize('emission_date', [None, datetime(2020, 1, 2, 3, 4, tzinfo=timezone.utc)])
+def test_request_certificate_accepts_pending_response(monkeypatch, settings, emission_date):
     """A 202 pending response from POK should not fail certificate creation."""
     settings.POK_DATE_FORMAT = "dd/MM/yyyy"
 
@@ -36,7 +40,12 @@ def test_request_certificate_accepts_pending_response(monkeypatch, settings):
 
     api_client.get_credential_details = fail_if_called
 
-    monkeypatch.setattr(client_module.requests, "post", lambda *args, **kwargs: FakeResponse())
+    sent = {}
+
+    def post(_endpoint, **kwargs):
+        sent.update(kwargs['json'])
+        return FakeResponse()
+    monkeypatch.setattr(client_module.requests, "post", post)
     monkeypatch.setattr(client_module, "resolve_language_tag", lambda user: "es-419")
 
     user = SimpleNamespace(
@@ -51,7 +60,14 @@ def test_request_certificate_accepts_pending_response(monkeypatch, settings):
         mode="honor",
         organization="CPIA",
         course_title="I.A. Aplicada al Agro",
+        emission_date=emission_date,
     )
+
+    sent_date = datetime.fromisoformat(sent['credential']['emissionDate'])
+    if emission_date:
+        assert sent_date == emission_date
+    else:
+        assert abs((datetime.now() - sent_date).total_seconds()) < 10
 
     assert response == {
         "success": True,

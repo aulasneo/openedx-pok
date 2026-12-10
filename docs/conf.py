@@ -69,6 +69,9 @@ extensions = [
     'sphinx.ext.napoleon'
 ]
 
+# Celery is supplied by the Open edX host rather than this plugin's dependencies.
+autodoc_mock_imports = ['celery']
+
 # A list of warning types to suppress arbitrary warning messages.
 suppress_warnings = [
     'image.nonlocal_uri',

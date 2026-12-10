@@ -260,6 +260,7 @@ class CertificateCreatedFilter(PipelineStep):
                 mode=mode,
                 organization=organization,
                 course_title=course_title,
+                emission_date=kwargs.get('emission_date'),
                 **custom_params
             )
 
@@ -305,7 +306,7 @@ class CertificateRenderFilter(PipelineStep):
         """
         Entry point for the filter.
 
-        Determines whether to show a preview (for unissued certs) or render an issued certificate.
+        Render explicit Studio previews and existing POK certificates.
         """
         context = kwargs.get("context")
         custom_template = kwargs.get("custom_template")
@@ -315,6 +316,9 @@ class CertificateRenderFilter(PipelineStep):
             return {"context": context, "custom_template": custom_template}
 
         course_id = context.get("course_id")
+        if not course_id:
+            logger.warning("[POK] Missing course_id in render context")
+            return {"context": context, "custom_template": custom_template}
         course_key = CourseKey.from_string(course_id)
 
         if not is_pok_enabled(course_key):
@@ -327,18 +331,22 @@ class CertificateRenderFilter(PipelineStep):
             logger.warning("[POK] Missing user_id or course_id in render context")
             return {"context": context, "custom_template": custom_template}
 
-        client = PokApiClient(course_id)
+        user_certificate = context.get("user_certificate")
+        if user_certificate is not None and getattr(getattr(user_certificate, "_state", None), "adding", False):
+            return self._render_preview(context, user_id, course_id, PokApiClient(course_id))
 
-        if not PokCertificate.objects.filter(user_id=user_id, course_id=course_id).exists():
-            return self._render_preview(context, user_id, course_id, client)
+        if not PokCertificate.objects.filter(
+            user_id=user_id, course_id=course_id, pok_certificate_id__isnull=False
+        ).exclude(pok_certificate_id="").exists():
+            return {"context": context, "custom_template": custom_template}
 
-        return self._render_issued_certificate(context, user_id, course_id, client)
+        return self._render_issued_certificate(context, user_id, course_id, PokApiClient(course_id))
 
     def _render_preview(self, context, user_id, course_id, client):
         """
         Render a certificate preview using the POK API.
 
-        This is typically shown in Studio or in cases where no certificate exists yet.
+        This is shown for the explicit Studio certificate preview.
         """
         try:
             authoring_url = _required_url_setting("COURSE_AUTHORING_MICROFRONTEND_URL")

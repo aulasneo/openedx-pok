@@ -3,8 +3,10 @@ Database models for openedx_pok.
 """
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.db import models
 from model_utils.models import TimeStampedModel
+from opaque_keys.edx.keys import CourseKey
 
 User = get_user_model()
 
@@ -155,7 +157,16 @@ class CertificateTemplate(TimeStampedModel):
 
 
 class CertificateBackfillJob(TimeStampedModel):
-    """A background request to backfill issued Open edX certificates."""
+    """
+    A background request to backfill issued Open edX certificates.
+
+    The selector and report can contain user IDs; failure details may also
+    contain personal data returned by external services.
+
+    .. pii: User identifiers and potentially personal data in failure details.
+    .. pii_types: id, other
+    .. pii_retirement: consumer_api
+    """
 
     certificate_id = models.PositiveBigIntegerField(null=True, blank=True, help_text='Open edX certificate ID')
     course_id = models.CharField(max_length=255, blank=True, help_text='Open edX course key')
@@ -172,9 +183,6 @@ class CertificateBackfillJob(TimeStampedModel):
 
     def clean(self):
         """Allow at most one selector and require a valid course key."""
-        from django.core.exceptions import ValidationError
-        from opaque_keys.edx.keys import CourseKey
-
         super().clean()
         if sum(bool(value) for value in (self.certificate_id, self.course_id, self.user_id)) > 1:
             raise ValidationError('Specify at most one certificate ID, course ID, or user ID.')
@@ -185,4 +193,41 @@ class CertificateBackfillJob(TimeStampedModel):
                 raise ValidationError({'course_id': 'Enter a valid Open edX course key.'}) from exc
 
     def __str__(self):
+        """Identify the job and its current status."""
         return f'Backfill job {self.pk} ({self.status})'
+
+
+class CertificateBackfillResult(models.Model):
+    """
+    A single certificate's outcome in a backfill job.
+
+    .. pii: User identifiers and potentially personal data in failure details.
+    .. pii_types: id, other
+    .. pii_retirement: consumer_api
+    """
+
+    job = models.ForeignKey(CertificateBackfillJob, on_delete=models.CASCADE, related_name='results')
+    certificate_id = models.PositiveBigIntegerField()
+    user_id = models.PositiveBigIntegerField()
+    course_id = models.CharField(max_length=255)
+    outcome = models.CharField(max_length=20)
+    detail = models.TextField(blank=True)
+
+
+class BackfillIssuanceClaim(models.Model):
+    """
+    Persistent claim preventing repeated backfill requests for a learner and course.
+
+    .. pii: User identifier associated with an issuance attempt.
+    .. pii_types: id
+    .. pii_retirement: consumer_api
+    """
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    course_id = models.CharField(max_length=255)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        """Only one backfill request may be claimed per learner and course."""
+
+        unique_together = ('user', 'course_id')

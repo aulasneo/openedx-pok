@@ -104,7 +104,7 @@ def test_render_pipeline_uses_platform_urls(
             "course_id": course_id,
             "accomplishment_user_id": test_user.id,
             "accomplishment_copy_course_name": "Test Course",
-            "user_certificate": object(),  # Additional context supplied in Verawood.
+            "user_certificate": SimpleNamespace(_state=SimpleNamespace(adding=not issued)),
         }, custom_template=None)
 
     assert exc.value.response.status_code == 200
@@ -145,6 +145,7 @@ def test_render_missing_url_configuration(settings, monkeypatch, test_user, *, i
     with pytest.raises(CertificateRenderStarted.RenderCustomResponse) as exc:
         CertificateRenderStarted.run_filter(context={
             "course_id": course_id, "accomplishment_user_id": test_user.id,
+            "user_certificate": SimpleNamespace(_state=SimpleNamespace(adding=not issued)),
         }, custom_template=None)
     assert exc.value.response.status_code == 500
     assert message in exc.value.response.content.decode()
@@ -227,3 +228,23 @@ def test_processing_render_backfills_credential_metadata(monkeypatch, test_user)
     assert certificate.emitter == "CPIA"
     assert certificate.tags == ["StudentId:11"]
     assert certificate.receiver_email == "backfilled@example.com"
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures('configured_filters')
+@pytest.mark.parametrize('pok_id', [None, '', 'absent'])
+def test_existing_openedx_certificate_without_pok_falls_back(monkeypatch, test_user, pok_id):
+    """A real Open edX certificate is never replaced with a POK preview."""
+    course_id = 'course-v1:test+Test+2023'
+    if pok_id != 'absent':
+        PokCertificate.objects.create(user=test_user, course_id=course_id, pok_certificate_id=pok_id)
+    monkeypatch.setattr(filters_module, 'is_pok_enabled', lambda _: True)
+    client = Mock()
+    monkeypatch.setattr(filters_module, 'PokApiClient', client)
+    context = {
+        'course_id': course_id, 'accomplishment_user_id': test_user.pk,
+        'user_certificate': SimpleNamespace(_state=SimpleNamespace(adding=False)),
+    }
+    template = object()
+    assert CertificateRenderStarted.run_filter(context=context, custom_template=template) == (context, template)
+    client.assert_not_called()

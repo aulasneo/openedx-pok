@@ -6,7 +6,17 @@ The project follows [Keep a Changelog](https://keepachangelog.com/) and
 
 ## Unreleased
 
-- Fix error when using the search bar in the Django admin page for generated certificates
+### Added
+
+- Add a management command and background Django admin jobs to backfill POK certificates from downloadable Open edX certificates, with scope selection, dry runs, and progress reports.
+
+### Changed
+
+- Send the original Open edX certificate creation date to POK when backfilling.
+
+### Fixed
+
+- Render the original Open edX certificate when no POK certificate ID exists, while retaining POK previews for Studio.
 
 ## 22.0.1 - 2026-11-04
 

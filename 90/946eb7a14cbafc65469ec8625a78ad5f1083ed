@@ -1,0 +1,24 @@
+openedx_pok/admin.py
+  s_19b719634750e7::t_43a529a7d19d3a 19,47-50
+  s_19b719634750e7::t_60a443d878119e 28
+  s_19b719634750e7::t_88c6d51cc0c61b 30
+  s_19b719634750e7::t_92b17e14596754 51
+tests/test_admin.py
+  s_19b719634750e7::t_f44d71f0ac9dc7 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "90946eb7a14cbafc65469ec8625a78ad5f1083ed",
+  "prompts": {},
+  "sessions": {
+    "s_19b719634750e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a260d2-541b-7130-b4dc-04ce780696ce",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Andrés González <andres@aulasneo.com>"
+    }
+  }
+}

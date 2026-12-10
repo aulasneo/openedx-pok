@@ -16,6 +16,7 @@ class CertificatePokApiAdmin(admin.ModelAdmin):
 
     list_display = [
         'user_id',
+        'username',
         'course_id',
         'state',
         'view_url',
@@ -23,10 +24,11 @@ class CertificatePokApiAdmin(admin.ModelAdmin):
         'created',
         'modified',
     ]
+    list_select_related = ('user',)
     search_fields = [
-        'user_id',
+        'user__id',
         'course_id',
-        'certificate_id',
+        'pok_certificate_id',
         'view_url',
         'title',
         "page",
@@ -42,6 +44,11 @@ class CertificatePokApiAdmin(admin.ModelAdmin):
         'modified',
     ]
     readonly_fields = ['created', 'modified']
+
+    @admin.display(ordering='user__username', description='Username')
+    def username(self, obj):
+        """Display the certificate user's username."""
+        return obj.user.username
 
 
 @admin.register(CertificateTemplate)

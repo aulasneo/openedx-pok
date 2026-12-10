@@ -152,3 +152,37 @@ class CertificateTemplate(TimeStampedModel):
         Get a string representation of this model instance.
         """
         return f'Template {self.template_id} for course {self.course_id}'
+
+
+class CertificateBackfillJob(TimeStampedModel):
+    """A background request to backfill issued Open edX certificates."""
+
+    certificate_id = models.PositiveBigIntegerField(null=True, blank=True, help_text='Open edX certificate ID')
+    course_id = models.CharField(max_length=255, blank=True, help_text='Open edX course key')
+    user_id = models.PositiveBigIntegerField(null=True, blank=True, help_text='Open edX user ID')
+    dry_run = models.BooleanField(default=True)
+    status = models.CharField(max_length=32, default='queued')
+    total = models.PositiveIntegerField(default=0)
+    processed = models.PositiveIntegerField(default=0)
+    issued = models.PositiveIntegerField(default=0)
+    would_issue = models.PositiveIntegerField(default=0)
+    skipped = models.PositiveIntegerField(default=0)
+    failed = models.PositiveIntegerField(default=0)
+    report = models.TextField(blank=True)
+
+    def clean(self):
+        """Allow at most one selector and require a valid course key."""
+        from django.core.exceptions import ValidationError
+        from opaque_keys.edx.keys import CourseKey
+
+        super().clean()
+        if sum(bool(value) for value in (self.certificate_id, self.course_id, self.user_id)) > 1:
+            raise ValidationError('Specify at most one certificate ID, course ID, or user ID.')
+        if self.course_id:
+            try:
+                CourseKey.from_string(self.course_id)
+            except Exception as exc:
+                raise ValidationError({'course_id': 'Enter a valid Open edX course key.'}) from exc
+
+    def __str__(self):
+        return f'Backfill job {self.pk} ({self.status})'
